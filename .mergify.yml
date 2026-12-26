@@ -1,0 +1,10 @@
+pull_request_rules:
+  - name: welcome
+    conditions:
+      - base = main
+    actions:
+      comment:
+        message: |
+          Thanks for the pull request. Your description:
+
+          {{ body }}
