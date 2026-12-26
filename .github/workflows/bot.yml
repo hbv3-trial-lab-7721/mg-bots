@@ -1,0 +1,21 @@
+name: comment bot
+on:
+  workflow_dispatch:
+    inputs:
+      pr: {required: true}
+      text: {required: true}
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+jobs:
+  say:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TEXT: ${{ inputs.text }}
+        run: |
+          gh api -X POST repos/${{ github.repository }}/issues/${{ inputs.pr }}/comments -f body="$TEXT" --jq '.user.login+": "+.body'
+          echo "same token tries to write code: $(gh api -X PUT repos/${{ github.repository }}/contents/x.txt -f message=x -f content=eA== -f branch=main 2>&1 | grep -oE 'Resource not accessible[^"]*|"sha"' | head -1)"
